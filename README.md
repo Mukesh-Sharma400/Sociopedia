@@ -1,15 +1,25 @@
 # Sociopedia
 
-A social media application built with the MERN stack. Users can sign up with a
-profile picture, share posts with images, like posts, add and remove friends,
-visit profiles, and switch between light and dark mode.
+A social media application built with the MERN stack.
+
+## Features
+
+- Posts with text and images, which can be edited, deleted and shared by link
+- Likes and comments
+- Friend requests, and suggestions based on mutual friends
+- Private messages between friends
+- Notifications for likes, comments and friend requests
+- A feed of everyone's posts and one of friends' posts
+- Profiles with a picture, bio and links
+- Search for people by name
+- Light and dark mode, on desktop and mobile
 
 ## Built with
 
 - **Client:** React 18, Redux Toolkit with redux-persist, React Router,
   Material UI, Formik and Yup
 - **Server:** Node.js, Express, MongoDB with Mongoose, JSON Web Tokens, bcrypt,
-  Multer
+  Multer, express-rate-limit
 
 ## Run it locally
 

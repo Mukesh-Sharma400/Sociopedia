@@ -1,36 +1,14 @@
 import mongoose from "mongoose";
 
-const postSchema = mongoose.Schema(
+const postSchema = new mongoose.Schema(
   {
-    userId: {
-      type: String,
-      required: true,
-    },
-    firstName: {
-      type: String,
-      required: true,
-    },
-    lastName: {
-      type: String,
-      required: true,
-    },
-    location: String,
-    description: String,
+    userId: { type: String, required: true, index: true },
+    description: { type: String, trim: true, maxlength: 2000, default: "" },
     picturePath: String,
-    userPicturePath: String,
-    likes: {
-      type: Map,
-      of: Boolean,
-      default: {},
-    },
-    comments: {
-      type: Array,
-      default: [],
-    },
+    likes: { type: Map, of: Boolean, default: {} },
+    editedAt: Date,
   },
   { timestamps: true }
 );
 
-const Post = mongoose.model("Post", postSchema);
-
-export default Post;
+export default mongoose.model("Post", postSchema);
