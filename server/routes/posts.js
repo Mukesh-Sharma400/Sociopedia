@@ -5,6 +5,7 @@ import {
   deleteComment,
   deletePost,
   getComments,
+  getPopularPosts,
   getPost,
   getPosts,
   likePost,
@@ -16,6 +17,7 @@ const router = express.Router();
 
 router.get("/", getPosts);
 router.post("/", upload.single("picture"), createPost);
+router.get("/popular", getPopularPosts);
 router.get("/:id", getPost);
 router.patch("/:id", updatePost);
 router.delete("/:id", deletePost);

@@ -26,8 +26,11 @@ import {
 import { useApi } from "api";
 import { fullName } from "format";
 import { setLogout, setMode, setUser } from "state";
+import Aside from "./Aside";
 import Avatar from "./Avatar";
 import Footer from "./Footer";
+import FriendShortcuts from "./FriendShortcuts";
+import PopularPosts from "./PopularPosts";
 import Suggestions from "./Suggestions";
 
 const LINKS = [
@@ -260,10 +263,12 @@ const Layout = () => {
         {!isWide && <Footer />}
       </Box>
       {isWide && (
-        <Box component="aside" py={3}>
+        <Aside>
           <Suggestions />
+          <PopularPosts />
+          <FriendShortcuts />
           <Footer />
-        </Box>
+        </Aside>
       )}
     </Box>
   );
