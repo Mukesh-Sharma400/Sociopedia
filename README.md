@@ -66,6 +66,12 @@ The client opens at http://localhost:3000.
 Uploaded images are stored in `server/public/assets`, so the host needs a
 persistent disk to keep them between deployments.
 
+## Start again with sample data
+
+`npm run reset` in `server` deletes every account, post, comment, friend request, message and notification in the database in `MONGO_URL`, then adds the demo people and posts from `server/data/index.js`. It only shows what it would delete unless you run `npm run reset -- --yes`.
+
+Unlike `npm run seed`, the demo people get random passwords that are never shown, so nobody can log in as them on a live site.
+
 ## Author
 
 [Mukesh Sharma](https://mukesh-sharma.vercel.app/)

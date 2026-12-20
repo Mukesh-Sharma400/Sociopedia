@@ -1,6 +1,8 @@
-/* Fills an empty database with demo data. Run with: npm run seed */
+/* Fills an empty database with demo data. Run with: npm run seed
+   reset.js uses seed() too, with secret passwords. */
 import "dotenv/config";
 import bcrypt from "bcrypt";
+import { pathToFileURL } from "node:url";
 import mongoose from "mongoose";
 import Comment from "../models/Comment.js";
 import FriendRequest from "../models/FriendRequest.js";
@@ -12,15 +14,18 @@ import { friendships, messages, posts, requests, users } from "./index.js";
 
 const DEMO_PASSWORD = "demo1234";
 
-const seed = async () => {
-  const password = await bcrypt.hash(DEMO_PASSWORD, 10);
+/** Adds the demo data. password gives each user's password. */
+export const seed = async (password = () => DEMO_PASSWORD) => {
+  const hashes = await Promise.all(
+    users.map(() => bcrypt.hash(password(), 10))
+  );
   const ids = users.map(() => new mongoose.Types.ObjectId().toString());
 
   await User.create(
     users.map((user, i) => ({
       ...user,
       _id: ids[i],
-      password,
+      password: hashes[i],
       friends: friendships
         .filter((pair) => pair.includes(i))
         .map(([a, b]) => ids[a === i ? b : a]),
@@ -46,12 +51,14 @@ const seed = async () => {
   }
 };
 
-await mongoose.connect(process.env.MONGO_URL);
-if (await User.exists({})) {
-  console.error("The database already has users, so nothing was added.");
-  process.exitCode = 1;
-} else {
-  await seed();
-  console.log(`Log in as ${users[0].email} with password ${DEMO_PASSWORD}`);
+if (import.meta.url === pathToFileURL(process.argv[1]).href) {
+  await mongoose.connect(process.env.MONGO_URL);
+  if (await User.exists({})) {
+    console.error("The database already has users, so nothing was added.");
+    process.exitCode = 1;
+  } else {
+    await seed();
+    console.log(`Log in as ${users[0].email} with password ${DEMO_PASSWORD}`);
+  }
+  await mongoose.disconnect();
 }
-await mongoose.disconnect();
