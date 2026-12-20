@@ -1,5 +1,6 @@
 import { randomUUID } from "crypto";
 import { unlink } from "fs/promises";
+import path from "path";
 import { fileURLToPath } from "url";
 import multer from "multer";
 
@@ -25,6 +26,13 @@ export const upload = multer({
     cb(error);
   },
 });
+
+/* Deletes a picture that is no longer used. Demo images are never deleted */
+export const deletePicture = async (name) => {
+  if (name?.startsWith("upload-")) {
+    await unlink(path.join(ASSETS_DIR, path.basename(name))).catch(() => {});
+  }
+};
 
 /* Deletes the file of a request that failed after the upload */
 export const discardUpload = async (req) => {

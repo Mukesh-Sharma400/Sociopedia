@@ -37,10 +37,27 @@ const UserSchema = new mongoose.Schema(
       type: Array,
       default: [],
     },
-    location: String,
-    occupation: String,
-    viewedProfile: Number,
-    impressions: Number,
+    location: { type: String, trim: true, maxlength: 80 },
+    occupation: { type: String, trim: true, maxlength: 80 },
+    bio: { type: String, trim: true, maxlength: 200 },
+    // These are rendered as links, so only real profile addresses are allowed.
+    twitter: {
+      type: String,
+      trim: true,
+      match: [
+        /^(https:\/\/(www\.)?(x|twitter)\.com\/\S+)?$/,
+        "The X link must start with https://x.com/",
+      ],
+    },
+    linkedin: {
+      type: String,
+      trim: true,
+      match: [
+        /^(https:\/\/([a-z]+\.)?linkedin\.com\/\S+)?$/,
+        "The LinkedIn link must start with https://www.linkedin.com/",
+      ],
+    },
+    profileViews: { type: Number, default: 0 },
   },
   {
     timestamps: true,
