@@ -1,73 +1,77 @@
 import Post from "../models/Post.js";
 import User from "../models/User.js";
+import { discardUpload } from "../middleware/upload.js";
 
 /* CREATE */
-export const createPost = async (req, res) => {
+export const createPost = async (req, res, next) => {
   try {
-    const { userId, description, picturePath } = req.body;
-    const user = await User.findById(userId);
-    const newPost = new Post({
-      userId,
+    const description = req.body?.description?.trim();
+    if (!description) {
+      await discardUpload(req);
+      return res.status(400).json({ message: "Write something to post." });
+    }
+
+    const user = await User.findById(req.user.id);
+    if (!user) {
+      await discardUpload(req);
+      return res.status(401).json({ message: "Please log in again." });
+    }
+
+    await Post.create({
+      userId: user.id,
       firstName: user.firstName,
       lastName: user.lastName,
       location: user.location,
       description,
       userPicturePath: user.picturePath,
-      picturePath,
+      picturePath: req.file?.filename,
       likes: {},
       comments: [],
     });
-    await newPost.save();
 
-    const post = await Post.find().sort("-createdAt");
-    res.status(201).json(post);
+    const posts = await Post.find().sort("-createdAt");
+    res.status(201).json(posts);
   } catch (err) {
-    res.status(409).json({ message: err.message });
+    next(err);
   }
 };
 
 /* READ */
-export const getFeedPosts = async (req, res) => {
+export const getFeedPosts = async (req, res, next) => {
   try {
-    const post = await Post.find().sort("-createdAt");
-    res.status(200).json(post);
+    const posts = await Post.find().sort("-createdAt");
+    res.status(200).json(posts);
   } catch (err) {
-    res.status(404).json({ message: err.message });
+    next(err);
   }
 };
 
-export const getUserPosts = async (req, res) => {
+export const getUserPosts = async (req, res, next) => {
   try {
     const { userId } = req.params;
-    const post = await Post.find({ userId }).sort("-createdAt");
-    res.status(200).json(post);
+    const posts = await Post.find({ userId }).sort("-createdAt");
+    res.status(200).json(posts);
   } catch (err) {
-    res.status(404).json({ message: err.message });
+    next(err);
   }
 };
 
 /* UPDATE */
-export const likePost = async (req, res) => {
+export const likePost = async (req, res, next) => {
   try {
-    const { id } = req.params;
-    const { userId } = req.body;
-    const post = await Post.findById(id);
-    const isLiked = post.likes.get(userId);
+    const userId = req.user.id;
+    const post = await Post.findById(req.params.id);
+    if (!post) return res.status(404).json({ message: "Post not found." });
 
-    if (isLiked) {
+    if (post.likes.get(userId)) {
       post.likes.delete(userId);
     } else {
       post.likes.set(userId, true);
     }
 
-    const updatedPost = await Post.findByIdAndUpdate(
-      id,
-      { likes: post.likes },
-      { new: true }
-    );
-
-    res.status(200).json(updatedPost);
+    // Saving only writes this user's like, so simultaneous likes are all kept.
+    res.status(200).json(await post.save());
   } catch (err) {
-    res.status(404).json({ message: err.message });
+    next(err);
   }
 };

@@ -56,7 +56,7 @@ const Navbar = () => {
             },
           }}
         >
-          Stackpedia
+          Sociopedia
         </Typography>
         {isNonMobileScreens && (
           <FlexBetween
@@ -66,7 +66,7 @@ const Navbar = () => {
             padding="0.1rem 1.5rem"
           >
             <InputBase placeholder="Search..." />
-            <IconButton>
+            <IconButton aria-label="Search">
               <Search />
             </IconButton>
           </FlexBetween>
@@ -76,7 +76,10 @@ const Navbar = () => {
       {/* DESKTOP NAV */}
       {isNonMobileScreens ? (
         <FlexBetween gap="2rem">
-          <IconButton onClick={() => dispatch(setMode())}>
+          <IconButton
+            aria-label="Switch colour theme"
+            onClick={() => dispatch(setMode())}
+          >
             {theme.palette.mode === "dark" ? (
               <DarkMode sx={{ fontSize: "25px" }} />
             ) : (
@@ -113,6 +116,7 @@ const Navbar = () => {
         </FlexBetween>
       ) : (
         <IconButton
+          aria-label="Open menu"
           onClick={() => setIsMobileMenuToggled(!isMobileMenuToggled)}
         >
           <Menu />
@@ -134,6 +138,7 @@ const Navbar = () => {
           {/* CLOSE ICON */}
           <Box display="flex" justifyContent="flex-end" p="1rem">
             <IconButton
+              aria-label="Close menu"
               onClick={() => setIsMobileMenuToggled(!isMobileMenuToggled)}
             >
               <Close />
@@ -149,6 +154,7 @@ const Navbar = () => {
             gap="3rem"
           >
             <IconButton
+              aria-label="Switch colour theme"
               onClick={() => dispatch(setMode())}
               sx={{ fontSize: "25px" }}
             >

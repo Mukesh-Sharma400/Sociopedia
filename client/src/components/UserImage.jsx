@@ -1,4 +1,5 @@
 import { Box } from "@mui/material";
+import { assetUrl } from "api";
 
 const UserImage = ({ image, size = "60px" }) => {
   return (
@@ -8,7 +9,7 @@ const UserImage = ({ image, size = "60px" }) => {
         width={size}
         height={size}
         alt="user"
-        src={`https://sociopedia-backend-a9n5.onrender.com/assets/${image}`}
+        src={assetUrl(image || "user1.png")}
       />
     </Box>
   );

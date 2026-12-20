@@ -2,6 +2,8 @@ import { Box, useMediaQuery } from "@mui/material";
 import { useEffect, useState } from "react";
 import { useSelector } from "react-redux";
 import { useParams } from "react-router-dom";
+import { useApi } from "api";
+import ErrorText from "components/ErrorText";
 import Navbar from "scenes/navbar";
 import FriendListWidget from "scenes/widgets/FriendListWidget";
 import MyPostWidget from "scenes/widgets/MyPostWidget";
@@ -11,26 +13,33 @@ import UserWidget from "scenes/widgets/UserWidget";
 const ProfilePage = () => {
   const [user, setUser] = useState(null);
   const { userId } = useParams();
-  const token = useSelector((state) => state.token);
+  const api = useApi();
+  const [error, setError] = useState("");
+  const isOwnProfile = useSelector((state) => state.user._id === userId);
   const isNonMobileScreens = useMediaQuery("(min-width:1000px)");
 
-  const getUser = async () => {
-    const response = await fetch(
-      `https://sociopedia-backend-a9n5.onrender.com/users/${userId}`,
-      {
-        method: "GET",
-        headers: { Authorization: `Bearer ${token}` },
-      }
-    );
-    const data = await response.json();
-    setUser(data);
-  };
-
   useEffect(() => {
-    getUser();
-  }, []); // eslint-disable-line react-hooks/exhaustive-deps
+    let isCurrent = true;
+    setUser(null);
+    setError("");
+    api(`/users/${userId}`)
+      .then((data) => isCurrent && setUser(data))
+      .catch((err) => isCurrent && setError(err.message));
+    return () => {
+      isCurrent = false;
+    };
+  }, [api, userId]);
 
-  if (!user) return null;
+  if (!user) {
+    return (
+      <Box>
+        <Navbar />
+        <ErrorText textAlign="center" p="2rem 6%">
+          {error}
+        </ErrorText>
+      </Box>
+    );
+  }
 
   return (
     <Box>
@@ -51,8 +60,7 @@ const ProfilePage = () => {
           flexBasis={isNonMobileScreens ? "42%" : undefined}
           mt={isNonMobileScreens ? undefined : "2rem"}
         >
-          <MyPostWidget picturePath={user.picturePath} />
-          <Box m="2rem 0" />
+          {isOwnProfile && <MyPostWidget picturePath={user.picturePath} />}
           <PostsWidget userId={userId} isProfile />
         </Box>
       </Box>

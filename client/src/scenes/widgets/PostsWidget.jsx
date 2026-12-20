@@ -1,47 +1,34 @@
-import { useEffect } from "react";
+import ErrorText from "components/ErrorText";
+import { useApi } from "api";
+import { useEffect, useState } from "react";
 import { useDispatch, useSelector } from "react-redux";
 import { setPosts } from "state";
 import PostWidget from "./PostWidget";
 
 const PostsWidget = ({ userId, isProfile = false }) => {
   const dispatch = useDispatch();
-  const posts = useSelector((state) => state.posts);
-  const token = useSelector((state) => state.token);
-
-  const getPosts = async () => {
-    const response = await fetch(
-      "https://sociopedia-backend-a9n5.onrender.com/posts",
-      {
-        method: "GET",
-        headers: { Authorization: `Bearer ${token}` },
-      }
-    );
-    const data = await response.json();
-    dispatch(setPosts({ posts: data }));
-  };
-
-  const getUserPosts = async () => {
-    const response = await fetch(
-      `https://sociopedia-backend-a9n5.onrender.com/posts/${userId}/posts`,
-      {
-        method: "GET",
-        headers: { Authorization: `Bearer ${token}` },
-      }
-    );
-    const data = await response.json();
-    dispatch(setPosts({ posts: data }));
-  };
+  const api = useApi();
+  const allPosts = useSelector((state) => state.posts);
+  const [error, setError] = useState("");
+  // The store can still hold the whole feed, e.g. after creating a post.
+  const posts = isProfile
+    ? allPosts.filter((post) => post.userId === userId)
+    : allPosts;
 
   useEffect(() => {
-    if (isProfile) {
-      getUserPosts();
-    } else {
-      getPosts();
-    }
-  }, []); // eslint-disable-line react-hooks/exhaustive-deps
+    let isCurrent = true;
+    setError("");
+    api(isProfile ? `/posts/${userId}/posts` : "/posts")
+      .then((data) => isCurrent && dispatch(setPosts({ posts: data })))
+      .catch((err) => isCurrent && setError(err.message));
+    return () => {
+      isCurrent = false;
+    };
+  }, [api, dispatch, isProfile, userId]);
 
   return (
     <>
+      <ErrorText mt="2rem">{error}</ErrorText>
       {posts.map(
         ({
           _id,

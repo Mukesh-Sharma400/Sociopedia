@@ -1,17 +1,56 @@
-Sociopedia is a cutting-edge social media application built using the MERN stack 🚀, which stands for MongoDB, ExpressJS, ReactJS, and NodeJS. It incorporates several powerful technologies and libraries such as Axios, Redux, Redux-Thunk, React Hooks, CORS, Context/RESTful API, and many more to deliver a seamless and feature-rich user experience ✨.
+# Sociopedia
 
-At its core, Sociopedia leverages MongoDB as its database 🗄️, ensuring efficient storage and retrieval of data. The ExpressJS framework handles the backend development, providing a robust and scalable foundation for handling HTTP requests and managing APIs 🏢.
+A social media application built with the MERN stack. Users can sign up with a
+profile picture, share posts with images, like posts, add and remove friends,
+visit profiles, and switch between light and dark mode.
 
-The front-end of Sociopedia is built using ReactJS, a popular JavaScript library known for its component-based architecture and reusable UI elements. This allows for a dynamic and responsive user interface, ensuring an engaging experience across various devices and screen sizes 📱💻🖥️.
+## Built with
 
-To communicate with the backend and retrieve data from APIs, Sociopedia utilizes Axios, a powerful HTTP client 📡. This enables efficient data transfer between the server and the client, enhancing the application's performance and responsiveness 🚀.
+- **Client:** React 18, Redux Toolkit with redux-persist, React Router,
+  Material UI, Formik and Yup
+- **Server:** Node.js, Express, MongoDB with Mongoose, JSON Web Tokens, bcrypt,
+  Multer
 
-Sociopedia leverages Redux, a state management library, along with Redux-Thunk middleware to handle complex application states and asynchronous actions. This combination enables efficient data flow and seamless synchronization between components, ensuring a smooth user experience 🛹.
+## Run it locally
 
-By incorporating React Hooks, Sociopedia takes advantage of the latest React feature to manage component state and lifecycle methods more intuitively. Hooks provide a cleaner and more concise way to handle stateful logic, making the codebase more readable and maintainable 🧰.
+You need Node.js 20.19 or newer and a MongoDB database.
 
-The application also implements Cross-Origin Resource Sharing (CORS) to enable secure communication between the client and server, allowing resources to be shared across different domains while maintaining security and preventing unauthorized access 🔐.
+Start the server:
 
-To ensure a seamless user experience, Sociopedia utilizes Context/RESTful API, which enables efficient and structured data flow throughout the application. This allows for smooth navigation, quick data retrieval, and interaction with various features of the social media platform 🏄‍♂️.
+```sh
+cd server
+npm install
+cp .env.example .env   # then set MONGO_URL and JWT_SECRET
+npm run seed           # optional: adds demo data to an empty database
+npm run dev
+```
 
-In summary, Sociopedia is a state-of-the-art social media application built using the MERN stack, combining the power of MongoDB, ExpressJS, ReactJS, and NodeJS. With the integration of technologies like Axios, Redux, Redux-Thunk, React Hooks, CORS, Context/RESTful API, and more, Sociopedia offers a feature-rich, responsive, and user-friendly social media experience 👍.
+The seed command prints an email and password to log in with. Don't run it on a
+public site, since those accounts all share that password.
+
+Start the client in a second terminal:
+
+```sh
+cd client
+npm install
+cp .env.example .env.local
+npm start
+```
+
+The client opens at http://localhost:3000.
+
+## Configuration
+
+| Variable            | Used by | Purpose                                         |
+| ------------------- | ------- | ----------------------------------------------- |
+| `MONGO_URL`         | server  | MongoDB connection string                       |
+| `JWT_SECRET`        | server  | Secret that signs login tokens                  |
+| `PORT`              | server  | Port to listen on, 6001 by default              |
+| `REACT_APP_API_URL` | client  | Server address, read when the client is built   |
+
+Uploaded images are stored in `server/public/assets`, so the host needs a
+persistent disk to keep them between deployments.
+
+## Author
+
+[Mukesh Sharma](https://mukesh-sharma.vercel.app/)
