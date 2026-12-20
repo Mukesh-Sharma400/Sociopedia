@@ -22,8 +22,10 @@ import Dropzone from "react-dropzone";
 import UserImage from "components/UserImage";
 import WidgetWrapper from "components/WidgetWrapper";
 import { useState } from "react";
-import { useDispatch, useSelector } from "react-redux";
+import { useDispatch } from "react-redux";
 import { setPosts } from "state";
+import { useApi } from "api";
+import ErrorText from "components/ErrorText";
 
 const MyPostWidget = ({ picturePath }) => {
   const dispatch = useDispatch();
@@ -31,33 +33,30 @@ const MyPostWidget = ({ picturePath }) => {
   const [image, setImage] = useState(null);
   const [post, setPost] = useState("");
   const { palette } = useTheme();
-  const { _id } = useSelector((state) => state.user);
-  const token = useSelector((state) => state.token);
+  const api = useApi();
+  const [isPosting, setIsPosting] = useState(false);
+  const [error, setError] = useState("");
   const isNonMobileScreens = useMediaQuery("(min-width: 1000px)");
   const mediumMain = palette.neutral.mediumMain;
   const medium = palette.neutral.medium;
 
   const handlePost = async () => {
     const formData = new FormData();
-    formData.append("userId", _id);
     formData.append("description", post);
-    if (image) {
-      formData.append("picture", image);
-      formData.append("picturePath", image.name);
-    }
+    if (image) formData.append("picture", image);
 
-    const response = await fetch(
-      `https://sociopedia-backend-a9n5.onrender.com/posts`,
-      {
-        method: "POST",
-        headers: { Authorization: `Bearer ${token}` },
-        body: formData,
-      }
-    );
-    const posts = await response.json();
-    dispatch(setPosts({ posts }));
-    setImage(null);
-    setPost("");
+    setIsPosting(true);
+    setError("");
+    try {
+      const posts = await api("/posts", { method: "POST", body: formData });
+      dispatch(setPosts({ posts }));
+      setImage(null);
+      setIsImage(false);
+      setPost("");
+    } catch (err) {
+      setError(err.message);
+    }
+    setIsPosting(false);
   };
 
   return (
@@ -84,9 +83,12 @@ const MyPostWidget = ({ picturePath }) => {
           p="1rem"
         >
           <Dropzone
-            acceptedFiles=".jpg,.jpeg,.png"
+            accept={{
+              "image/jpeg": [".jpg", ".jpeg"],
+              "image/png": [".png"],
+            }}
             multiple={false}
-            onDrop={(acceptedFiles) => setImage(acceptedFiles[0])}
+            onDropAccepted={([file]) => setImage(file)}
           >
             {({ getRootProps, getInputProps }) => (
               <FlexBetween>
@@ -109,6 +111,7 @@ const MyPostWidget = ({ picturePath }) => {
                 </Box>
                 {image && (
                   <IconButton
+                    aria-label="Remove image"
                     onClick={() => setImage(null)}
                     sx={{ width: "15%" }}
                   >
@@ -158,7 +161,7 @@ const MyPostWidget = ({ picturePath }) => {
         )}
 
         <Button
-          disabled={!post}
+          disabled={!post.trim() || isPosting}
           onClick={handlePost}
           sx={{
             color: palette.background.alt,
@@ -169,6 +172,7 @@ const MyPostWidget = ({ picturePath }) => {
           POST
         </Button>
       </FlexBetween>
+      <ErrorText mt="0.5rem">{error}</ErrorText>
     </WidgetWrapper>
   );
 };

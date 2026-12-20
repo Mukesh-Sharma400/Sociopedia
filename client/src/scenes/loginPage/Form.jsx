@@ -10,20 +10,31 @@ import {
 import EditOutlinedIcon from "@mui/icons-material/EditOutlined";
 import { Formik } from "formik";
 import * as yup from "yup";
-import { useNavigate } from "react-router-dom";
 import { useDispatch } from "react-redux";
 import { setLogin } from "state";
 import Dropzone from "react-dropzone";
+import { request } from "api";
+import ErrorText from "components/ErrorText";
 import FlexBetween from "components/FlexBetween";
 
 const registerSchema = yup.object().shape({
-  firstName: yup.string().required("required"),
-  lastName: yup.string().required("required"),
+  firstName: yup
+    .string()
+    .trim()
+    .min(2, "too short")
+    .max(50)
+    .required("required"),
+  lastName: yup
+    .string()
+    .trim()
+    .min(2, "too short")
+    .max(50)
+    .required("required"),
   email: yup.string().email("invalid email").required("required"),
-  password: yup.string().required("required"),
+  password: yup.string().min(5, "at least 5 characters").required("required"),
   location: yup.string().required("required"),
   occupation: yup.string().required("required"),
-  picture: yup.string().required("required"),
+  picture: yup.mixed().required("required"),
 });
 
 const loginSchema = yup.object().shape({
@@ -50,63 +61,46 @@ const Form = () => {
   const [pageType, setPageType] = useState("login");
   const { palette } = useTheme();
   const dispatch = useDispatch();
-  const navigate = useNavigate();
+  const [error, setError] = useState("");
+  const [notice, setNotice] = useState("");
   const isNonMobile = useMediaQuery("(min-width:600px)");
   const isLogin = pageType === "login";
   const isRegister = pageType === "register";
 
-  const register = async (values, onSubmitProps) => {
+  const register = async (values) => {
     // this allows us to send form info with image
     const formData = new FormData();
-    for (let value in values) {
-      formData.append(value, values[value]);
+    for (const name in values) {
+      formData.append(name, values[name]);
     }
-    formData.append("picturePath", values.picture.name);
-
-    const savedUserResponse = await fetch(
-      "https://sociopedia-backend-a9n5.onrender.com/auth/register",
-      {
-        method: "POST",
-        body: formData,
-      }
-    );
-    const savedUser = await savedUserResponse.json();
-    onSubmitProps.resetForm();
-
-    if (savedUser) {
-      setPageType("login");
-    }
+    await request("/auth/register", { method: "POST", body: formData });
+    setNotice("Your account is ready. Log in to continue.");
+    setPageType("login");
   };
 
-  const login = async (values, onSubmitProps) => {
-    const loggedInResponse = await fetch(
-      "https://sociopedia-backend-a9n5.onrender.com/auth/login",
-      {
-        method: "POST",
-        headers: { "Content-Type": "application/json" },
-        body: JSON.stringify(values),
-      }
-    );
-    const loggedIn = await loggedInResponse.json();
-    onSubmitProps.resetForm();
-    if (loggedIn) {
-      dispatch(
-        setLogin({
-          user: loggedIn.user,
-          token: loggedIn.token,
-        })
-      );
-      navigate("/home");
-    }
+  const login = async (values) => {
+    const { user, token } = await request("/auth/login", {
+      method: "POST",
+      headers: { "Content-Type": "application/json" },
+      body: JSON.stringify(values),
+    });
+    // Once there is a token, the "/" route redirects to the home page.
+    dispatch(setLogin({ user, token }));
   };
 
-  const handleFormSubmit = async (values, onSubmitProps) => {
-    if (isLogin) await login(values, onSubmitProps);
-    if (isRegister) await register(values, onSubmitProps);
+  const handleFormSubmit = async (values) => {
+    setError("");
+    setNotice("");
+    try {
+      await (isLogin ? login(values) : register(values));
+    } catch (err) {
+      setError(err.message);
+    }
   };
 
   return (
     <Formik
+      key={pageType}
       onSubmit={handleFormSubmit}
       initialValues={isLogin ? initialValuesLogin : initialValuesRegister}
       validationSchema={isLogin ? loginSchema : registerSchema}
@@ -119,7 +113,7 @@ const Form = () => {
         handleChange,
         handleSubmit,
         setFieldValue,
-        resetForm,
+        isSubmitting,
       }) => (
         <form onSubmit={handleSubmit}>
           <Box
@@ -183,11 +177,12 @@ const Form = () => {
                   p="1rem"
                 >
                   <Dropzone
-                    acceptedFiles=".jpg,.jpeg,.png"
+                    accept={{
+                      "image/jpeg": [".jpg", ".jpeg"],
+                      "image/png": [".png"],
+                    }}
                     multiple={false}
-                    onDrop={(acceptedFiles) =>
-                      setFieldValue("picture", acceptedFiles[0])
-                    }
+                    onDropAccepted={([file]) => setFieldValue("picture", file)}
                   >
                     {({ getRootProps, getInputProps }) => (
                       <Box
@@ -208,6 +203,9 @@ const Form = () => {
                       </Box>
                     )}
                   </Dropzone>
+                  <ErrorText mt="0.5rem">
+                    {touched.picture && errors.picture}
+                  </ErrorText>
                 </Box>
               </>
             )}
@@ -236,9 +234,16 @@ const Form = () => {
           </Box>
 
           {/* BUTTONS */}
+          <ErrorText mt="1rem">{error}</ErrorText>
+          {notice && (
+            <Typography role="status" mt="1rem">
+              {notice}
+            </Typography>
+          )}
           <Box>
             <Button
               fullWidth
+              disabled={isSubmitting}
               type="submit"
               sx={{
                 m: "2rem 0",
@@ -253,7 +258,8 @@ const Form = () => {
             <Typography
               onClick={() => {
                 setPageType(isLogin ? "register" : "login");
-                resetForm();
+                setError("");
+                setNotice("");
               }}
               sx={{
                 textDecoration: "underline",

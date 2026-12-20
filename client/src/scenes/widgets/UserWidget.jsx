@@ -9,6 +9,8 @@ import UserImage from "components/UserImage";
 import FlexBetween from "components/FlexBetween";
 import WidgetWrapper from "components/WidgetWrapper";
 import { useSelector } from "react-redux";
+import { useApi } from "api";
+import ErrorText from "components/ErrorText";
 import { useEffect, useState } from "react";
 import { useNavigate } from "react-router-dom";
 
@@ -16,29 +18,26 @@ const UserWidget = ({ userId, picturePath }) => {
   const [user, setUser] = useState(null);
   const { palette } = useTheme();
   const navigate = useNavigate();
-  const token = useSelector((state) => state.token);
+  const api = useApi();
+  const [error, setError] = useState("");
+  const loggedInUser = useSelector((state) => state.user);
   const dark = palette.neutral.dark;
   const medium = palette.neutral.medium;
   const main = palette.neutral.main;
 
-  const getUser = async () => {
-    const response = await fetch(
-      `https://sociopedia-backend-a9n5.onrender.com/users/${userId}`,
-      {
-        method: "GET",
-        headers: { Authorization: `Bearer ${token}` },
-      }
-    );
-    const data = await response.json();
-    setUser(data);
-  };
-
   useEffect(() => {
-    getUser();
-  }, []); // eslint-disable-line react-hooks/exhaustive-deps
+    let isCurrent = true;
+    setError("");
+    api(`/users/${userId}`)
+      .then((data) => isCurrent && setUser(data))
+      .catch((err) => isCurrent && setError(err.message));
+    return () => {
+      isCurrent = false;
+    };
+  }, [api, userId]);
 
   if (!user) {
-    return null;
+    return <ErrorText>{error}</ErrorText>;
   }
 
   const {
@@ -48,8 +47,9 @@ const UserWidget = ({ userId, picturePath }) => {
     occupation,
     viewedProfile,
     impressions,
-    friends,
   } = user;
+  // Our own list in the store changes as friends are added and removed.
+  const { friends } = userId === loggedInUser._id ? loggedInUser : user;
 
   return (
     <WidgetWrapper>
@@ -123,7 +123,7 @@ const UserWidget = ({ userId, picturePath }) => {
 
         <FlexBetween gap="1rem" mb="0.5rem">
           <FlexBetween gap="1rem">
-            <img src="../assets/twitter.png" alt="twitter" />
+            <img src="/assets/twitter.png" alt="twitter" />
             <Box>
               <Typography color={main} fontWeight="500">
                 Twitter
@@ -136,7 +136,7 @@ const UserWidget = ({ userId, picturePath }) => {
 
         <FlexBetween gap="1rem">
           <FlexBetween gap="1rem">
-            <img src="../assets/linkedin.png" alt="linkedin" />
+            <img src="/assets/linkedin.png" alt="linkedin" />
             <Box>
               <Typography color={main} fontWeight="500">
                 Linkedin

@@ -11,6 +11,8 @@ import WidgetWrapper from "components/WidgetWrapper";
 import { useState } from "react";
 import { useDispatch, useSelector } from "react-redux";
 import { setPost } from "state";
+import { assetUrl, useApi } from "api";
+import ErrorText from "components/ErrorText";
 
 const PostWidget = ({
   postId,
@@ -20,12 +22,13 @@ const PostWidget = ({
   location,
   picturePath,
   userPicturePath,
-  likes,
+  likes = {},
   comments,
 }) => {
   const [isComments, setIsComments] = useState(false);
   const dispatch = useDispatch();
-  const token = useSelector((state) => state.token);
+  const api = useApi();
+  const [error, setError] = useState("");
   const loggedInUserId = useSelector((state) => state.user._id);
   const isLiked = Boolean(likes[loggedInUserId]);
   const likeCount = Object.keys(likes).length;
@@ -35,19 +38,15 @@ const PostWidget = ({
   const primary = palette.primary.main;
 
   const patchLike = async () => {
-    const response = await fetch(
-      `https://sociopedia-backend-a9n5.onrender.com/posts/${postId}/like`,
-      {
+    setError("");
+    try {
+      const updatedPost = await api(`/posts/${postId}/like`, {
         method: "PATCH",
-        headers: {
-          Authorization: `Bearer ${token}`,
-          "Content-Type": "application/json",
-        },
-        body: JSON.stringify({ userId: loggedInUserId }),
-      }
-    );
-    const updatedPost = await response.json();
-    dispatch(setPost({ post: updatedPost }));
+      });
+      dispatch(setPost({ post: updatedPost }));
+    } catch (err) {
+      setError(err.message);
+    }
   };
 
   return (
@@ -67,13 +66,16 @@ const PostWidget = ({
           height="auto"
           alt="post"
           style={{ borderRadius: "0.75rem", marginTop: "0.75rem" }}
-          src={`https://sociopedia-backend-a9n5.onrender.com/assets/${picturePath}`}
+          src={assetUrl(picturePath)}
         />
       )}
       <FlexBetween mt="0.25rem">
         <FlexBetween gap="1rem">
           <FlexBetween gap="0.3rem">
-            <IconButton onClick={patchLike}>
+            <IconButton
+              aria-label={isLiked ? "Unlike" : "Like"}
+              onClick={patchLike}
+            >
               {isLiked ? (
                 <FavoriteOutlined sx={{ color: primary }} />
               ) : (
@@ -84,17 +86,22 @@ const PostWidget = ({
           </FlexBetween>
 
           <FlexBetween gap="0.3rem">
-            <IconButton onClick={() => setIsComments(!isComments)}>
+            <IconButton
+              aria-label="Comments"
+              aria-expanded={isComments}
+              onClick={() => setIsComments(!isComments)}
+            >
               <ChatBubbleOutlineOutlined />
             </IconButton>
             <Typography>{comments.length}</Typography>
           </FlexBetween>
         </FlexBetween>
 
-        <IconButton>
+        <IconButton aria-label="Share">
           <ShareOutlined />
         </IconButton>
       </FlexBetween>
+      <ErrorText>{error}</ErrorText>
       {isComments && (
         <Box mt="0.5rem">
           {comments.map((comment, i) => (
