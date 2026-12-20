@@ -2,6 +2,10 @@
 
 A social media application built with the MERN stack.
 
+![The feed, with posts, friends and popular posts](./thumbnail.webp)
+
+**Live site:** https://sociopedia-tawny.vercel.app
+
 ## Features
 
 - Posts with text and images, which can be edited, deleted and shared by link
