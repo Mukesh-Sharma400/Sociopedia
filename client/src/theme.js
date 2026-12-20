@@ -6,18 +6,18 @@ const heading = {
 
 const palettes = {
   light: {
-    primary: { main: "#B4235A", contrastText: "#FFFFFF" },
+    primary: { main: "#1957D2", contrastText: "#FFFFFF" },
     error: { main: "#B3261E" },
-    background: { default: "#F3F0F5", paper: "#FFFFFF" },
-    text: { primary: "#231A2B", secondary: "#6A5F74" },
-    divider: "#E3DCE8",
+    background: { default: "#EFF3F9", paper: "#FFFFFF" },
+    text: { primary: "#172033", secondary: "#5A667D" },
+    divider: "#DAE2EE",
   },
   dark: {
-    primary: { main: "#F27BA5", contrastText: "#2B0A19" },
+    primary: { main: "#85B3FF", contrastText: "#0A1B3A" },
     error: { main: "#FF9A8F" },
-    background: { default: "#17121C", paper: "#211A28" },
-    text: { primary: "#F2ECF6", secondary: "#B0A4BB" },
-    divider: "#382E42",
+    background: { default: "#10151E", paper: "#19202C" },
+    text: { primary: "#E9EFF8", secondary: "#A1AEC3" },
+    divider: "#2C3748",
   },
 };
 

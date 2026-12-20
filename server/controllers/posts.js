@@ -69,6 +69,16 @@ export const getPosts = handler(async (req, res) => {
   });
 });
 
+/* The posts with the most likes among the latest ones */
+export const getPopularPosts = handler(async (req, res) => {
+  const latest = await Post.find().sort("-_id").limit(100);
+  const popular = latest
+    .filter((post) => post.likes?.size)
+    .sort((a, b) => b.likes.size - a.likes.size)
+    .slice(0, 4);
+  res.json(await presentPosts(popular, req.user.id));
+});
+
 export const getPost = handler(async (req, res) => {
   res.json(await presentPost(await findPost(req.params.id), req));
 });

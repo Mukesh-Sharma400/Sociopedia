@@ -11,6 +11,7 @@ A social media application built with the MERN stack.
 - Notifications for likes, comments and friend requests
 - A feed of everyone's posts and one of friends' posts
 - Profiles with a picture, bio and links
+- Popular posts and shortcuts to message friends beside every page on desktop
 - Search for people by name
 - Light and dark mode, on desktop and mobile
 
